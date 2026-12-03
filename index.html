@@ -98,7 +98,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.6</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.6</button></header>
+<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.7</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.7</button></header>
 <main class="panel">
  <details class="opts card"><summary>Options</summary><div id="optbox"></div></details>
  <details class="opts card" id="lab"><summary>Layout</summary><div id="labbox"></div></details>
@@ -112,7 +112,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button id="clearBtn" type="button" class="clr" hidden>Clear saved flights</button>
  <div id="msg" class="card">Load one or more LIDO PDFs: single OFPs or one PDF with all your flights. The preview below shows what will be printed; choose the layout in "Layout".</div>
 </main>
-<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.6 · 2026-10-28</p>
+<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.7 · 2026-12-03</p>
 <div id="th" style="max-width:210mm;margin:0 auto;padding:0 16px"></div>
 <div id="out"></div>
 
@@ -418,7 +418,7 @@ function col(d,n){
   const S={
    times:`<div class="sec"><h3>Times</h3>${row('Off',tz(d.off),'','times')}${row('T/O',tz(d.air),'','times')}${row('Ldg',tz(d.ldg),'','times')}${row('On',tz(d.on),'','times')}${row('Flight time',d.fltT?hm(d.fltT):null,'','flt')}</div>`,
    procs:`<div class="sec" data-k="procs"><h3>Procedures</h3>
-   <div class="row"><span>${v(d.dep)} RWY</span><b>${v(d.rwyD)}</b></div><div class="proc">${v(d.sid)}</div>
+   <div class="row"><span>${v(d.dep)} RWY</span><b>${v(d.rwyD)}</b></div><div class="proc">${v(d.sid)}</div>${(()=>{const n=nadp(d);return n?`<div class="row" data-k="nadp"><span>NADP</span><b>${n.m}</b></div>${n.n?`<div class="sm" data-k="nadp">${esc(n.n)}</div>`:''}`:''})()}
    <div class="row"><span>${v(d.arr)} RWY</span><b>${v(d.rwyA)}</b></div><div class="proc">${v(d.star)}</div></div>`,
    fuel:`<div class="sec" data-k="fuel"><h3>Fuel (kg)</h3>
    <div class="blk"><small>${bkl(d)}</small><span>${v(bk(d))}</span></div>
@@ -449,7 +449,9 @@ function render(list){
   return h;
 }
 
-const KEYS=[['times','Times (off, T/O, ldg, on)'],['flt','Flight time'],['procs','Procedures (RWY, SID, STAR)'],['fuel','Fuel (block, taxi, trip)'],['blockact','Block actual line'],['alts','Alternates'],['wx','Alternates weather check'],['wts','Weights'],['pax','Pax line'],['notes','Notes (tankering, next, OFP no.)']];
+const NADPD={"BKPR":2,"EBBR":"NADP 1, very noise sensitive: mandatory noise procedures","EBCI":2,"EBLG":1,"EBOS":1,"EDDB":1,"EDDC":2,"EDDE":2,"EDDF":"NADP 2, bug up at 1500 AGL","EDDG":2,"EDDH":1,"EDDK":"NADP 2, bug up at 1500 AGL","EDDL":1,"EDDM":"NADP 2, bug up at 1500 AAL","EDDN":"NADP 1 (airspace, gliders)","EDDP":2,"EDDR":"NADP 2; NADP 1 on GTQ SIDs RWY26","EDDS":1,"EDDV":1,"EDDW":1,"EDFH":"NADP 1 sunrise-sunset, NADP 2 sunset-sunrise","EDHL":2,"EDJA":1,"EDLP":2,"EDLV":"NADP 1 RWY09, NADP 2 RWY27","EDNY":2,"EDSB":2,"EETN":"NADP 2 RWY08, NADP 1 RWY26","EFHK":"NADP 2; NADP 1 RWY22L","EFJY":2,"EFLP":1,"EFOU":1,"EFPO":1,"EFRO":2,"EFTP":2,"EFTU":2,"EFVA":2,"EGAA":2,"EGAE":2,"EGBB":"NADP 2; NADP 1 from 23:00 to 06:00L","EGCC":"NADP 2; NADP 1 for first-wave departures (before 07:00L)","EGFF":2,"EGGD":2,"EGGP":2,"EGGW":"NADP 2, bug up at 1500 AGL","EGHH":1,"EGHL":1,"EGHQ":2,"EGKK":2,"EGNM":1,"EGNT":2,"EGNV":2,"EGNX":1,"EGPD":2,"EGPF":"NADP 2, bug up at 1500 AGL","EGPH":"NADP 1 RWY06, NADP 2 RWY24","EGPK":2,"EGSH":2,"EGSS":2,"EGSY":2,"EGTE":2,"EHAM":2,"EHBK":2,"EHEH":1,"EICK":1,"EIDW":"NADP 2, bug up at 1500 AGL","EIKN":2,"EIKY":2,"EINN":2,"EKAH":2,"EKBI":2,"EKCH":2,"EKYT":2,"ELLX":2,"ENBO":2,"ENBR":2,"ENGM":"NADP 2 RWY01L/19L, NADP 1 RWY01R/19R","ENHD":2,"ENKB":2,"ENTO":2,"ENZV":2,"EPBY":2,"EPGD":1,"EPKK":2,"EPKT":"NADP 2 (company policy)","EPLB":2,"EPLL":2,"EPMO":2,"EPPO":"NADP 2; NADP 1 from 21:55 to 06:00L","EPRZ":2,"EPSC":2,"EPSY":2,"EPWA":"NADP 2 06:00-22:00L, NADP 1 22:00-06:00L","EPWR":1,"EPZG":2,"ESGG":2,"ESGJ":2,"ESKN":2,"ESMS":2,"ESMX":2,"ESNQ":2,"ESNS":2,"ESNZ":2,"ESOE":2,"ESOK":2,"ESOW":2,"ESPA":2,"ESSA":"NADP 2; NADP 1 on RWY19R SIDs BABAP 5G, TOVRI 6G","ESSP":2,"ESSV":2,"ESTA":2,"EVRA":1,"EYKA":2,"EYPA":2,"EYVI":1,"GCFV":2,"GCLP":2,"GCRR":"NADP 1 RWY03, NADP 2 RWY21","GCTS":2,"GCXO":2,"GMAD":2,"GMFF":2,"GMFK":2,"GMFO":2,"GMMD":2,"GMME":2,"GMMH":2,"GMMI":2,"GMML":2,"GMMN":1,"GMMW":2,"GMMX":2,"GMMZ":2,"GMTN":2,"GMTT":2,"HECA":1,"HEGN":2,"HELX":2,"HEMA":2,"LATI":2,"LBBG":"NADP 1 (company policy)","LBPD":2,"LBSF":1,"LBWN":2,"LCLK":2,"LCPH":2,"LDDU":1,"LDOS":2,"LDPL":2,"LDRI":2,"LDSP":2,"LDZA":1,"LDZD":2,"LEAL":2,"LEAM":2,"LEAS":2,"LEBB":1,"LEBL":2,"LEBZ":2,"LECH":2,"LECO":2,"LEGE":2,"LEIB":2,"LEJR":2,"LEMD":1,"LEMG":2,"LEMH":2,"LEMI":2,"LEPA":"NADP 2, bug up at 1500 AGL","LERS":2,"LEST":2,"LEVC":2,"LEVD":2,"LEVT":2,"LEVX":2,"LEXJ":2,"LEZG":2,"LEZL":2,"LFBD":1,"LFBE":2,"LFBH":2,"LFBI":2,"LFBL":2,"LFBO":"NADP 1 RWY32L/R, NADP 2 RWY14L/R","LFBP":2,"LFBT":2,"LFBZ":1,"LFCR":2,"LFGJ":2,"LFKB":2,"LFKF":2,"LFKJ":1,"LFLC":2,"LFLL":2,"LFLS":2,"LFMH":2,"LFMK":2,"LFML":"NADP 1 RWY13L/R, NADP 2 RWY31L/R","LFMN":1,"LFMP":"NADP 2; NADP 1 on ORBIL 6N/6R","LFMT":"NADP 2 RWY12L, NADP 1 RWY30R","LFMU":2,"LFOB":1,"LFOK":2,"LFOT":2,"LFQQ":1,"LFRB":2,"LFRD":2,"LFRN":2,"LFRS":1,"LFSL":2,"LFST":2,"LFTW":2,"LGAV":"NADP 1 RWY03L/R, NADP 2 RWY21L/R","LGBL":2,"LGIR":"NADP 2 RWY09, NADP 1 RWY27","LGKF":2,"LGKL":1,"LGKO":2,"LGKR":2,"LGKV":2,"LGLM":2,"LGMK":2,"LGPZ":2,"LGRP":2,"LGRX":2,"LGSA":1,"LGSK":2,"LGSR":2,"LGTS":2,"LGZA":2,"LHBP":2,"LIBC":1,"LIBD":2,"LIBP":1,"LIBR":2,"LICA":2,"LICB":2,"LICC":2,"LICJ":2,"LICR":2,"LICT":2,"LIEA":2,"LIEE":"NADP 1 RWY32, NADP 2 RWY14","LIEO":2,"LIMC":1,"LIME":"NADP 2 RWY10, NADP 1 RWY28","LIMF":1,"LIMJ":"NADP 2 (185 kt limit in the initial turn)","LIML":2,"LIMP":2,"LIMZ":2,"LIPE":1,"LIPH":1,"LIPK":2,"LIPO":2,"LIPQ":2,"LIPR":2,"LIPX":2,"LIPY":2,"LIPZ":2,"LIRA":1,"LIRF":2,"LIRI":1,"LIRN":1,"LIRP":"NADP 1 RWY03L/R, NADP 2 RWY21L/R","LIRZ":2,"LJLJ":2,"LJMB":2,"LKMT":2,"LKPD":2,"LKPR":"NADP 2, bug up at 1500 AAL","LKTB":2,"LLBG":1,"LMML":2,"LOWG":1,"LOWK":2,"LOWL":2,"LOWS":"NADP 2 RWY33; RWY15 specific profile, see AFB","LOWW":2,"LPFR":2,"LPMA":2,"LPPR":2,"LPPS":2,"LPPT":2,"LQBK":2,"LQSA":2,"LQTZ":2,"LRBS":1,"LRCK":2,"LRCL":1,"LRCV":2,"LRIA":2,"LROD":"NADP 1 RWY01, NADP 2 RWY19","LROP":1,"LRSB":1,"LRSV":2,"LRTM":2,"LRTR":2,"LSGG":1,"LSZH":2,"LTAC":2,"LTAI":2,"LTBJ":2,"LTBS":2,"LTCB":2,"LTCG":2,"LTFE":2,"LTFH":2,"LTFJ":2,"LTFM":2,"LTFO":2,"LWSK":2,"LYBE":2,"LYNI":2,"LYPG":2,"LZIB":1,"LZKZ":2,"LZTT":2,"OJAI":2,"OJAQ":2};const NADPDATE='2026-12-03';
+function nadp(d){const i=d&&d.dep,x=NADPD[i];if(x==null)return null;const t=String(x);if(/^[12]$/.test(t))return{m:t,n:''};const q=t.match(/^NADP ([12])/);return{m:(q?q[1]:'')+'*',n:t}}
+const KEYS=[['times','Times (off, T/O, ldg, on)'],['flt','Flight time'],['procs','Procedures (RWY, SID, STAR)'],['nadp','NADP at departure (from AFB)'],['fuel','Fuel (block, taxi, trip)'],['blockact','Block actual line'],['alts','Alternates'],['wx','Alternates weather check'],['wts','Weights'],['pax','Pax line'],['notes','Notes (tankering, next, OFP no.)']];
 const DEF={a4:{},th:{times:false,blockact:false}};
 let OPT={a4:{},th:{},tf:'both',wx:{}};
 const saveOpt=()=>{try{localStorage.setItem('fsopt',JSON.stringify(OPT))}catch(e){}};
@@ -479,6 +481,7 @@ function buildOpts(){
   tf.addEventListener('change',()=>{OPT.tf=tf.value;saveOpt();window.labPrev&&labPrev()});
   b.insertAdjacentHTML('beforeend','<div class="tfr"><label class="sm"><input type="checkbox" id="blkc"> If block fuel is missing, use takeoff fuel + taxi (marked "calc")</label></div>');
   {const bc=b.querySelector('#blkc');bc.checked=OPT.blk!==false;bc.addEventListener('change',()=>{OPT.blk=bc.checked;saveOpt();buildEditor();window.labPrev&&labPrev()})}
+  b.insertAdjacentHTML('beforeend','<p class="sm">NADP list: Ryanair AFB data extracted on 03 Dec 2026. A memory aid only: always check the current AFB.</p>');
   b.insertAdjacentHTML('beforeend','<details class="thr"><summary>Weather check</summary><label class="sm"><input type="checkbox" id="wxon"> Enable alternates weather check</label><div class="eg">'+WXF.map(([k,l])=>`<label>${l}<input type="number" inputmode="numeric" data-w="${k}" value="${WXT[k]}"></label>`).join('')+'</div><button type="button" id="wxreset">Reset defaults</button><p class="sm">Planning aid only. Defaults: ✓ at ceiling ≥ 1000 ft and vis ≥ 5000 m (VMC), ✗ below 400 ft / 1350 m (CAT I 200 ft / 550 m + OM-A alternate margin 200 ft / 800 m), ! in between. ✓ means clearly above any plausible planning minima, ! means check minima, wind or TS, ✗ means below the lowest plausible minima, ? means no usable TAF. Final decision with FD PRO and the OM.</p></details>');
   const wchg=()=>{WXT=Object.assign({},WXDEF,OPT.wx);saveOpt();wxRefresh();window.labPrev&&labPrev()};
   b.querySelectorAll('input[data-w]').forEach(i=>i.addEventListener('change',()=>{const v=parseFloat(i.value);if(isFinite(v))OPT.wx[i.dataset.w]=v;wchg()}));
@@ -514,7 +517,7 @@ function strip(d,n){
   T(g(d.depI)+' → '+g(d.arrI)+'  FL'+g(d.fl),17,false,'c');
   if(O('flt'))R('Flight time',d.fltT?hm(d.fltT):'-');
   if(O('times')){rule();[['Off',d.off],['T/O',d.air],['Ldg',d.ldg],['On',d.on]].forEach(([k,o])=>R(k,tz(o)||'-'))}
-  if(O('procs')){rule();R(g(d.dep)+' RWY',g(d.rwyD));T(g(d.sid),40,true);R(g(d.arr)+' RWY',g(d.rwyA));T(g(d.star),40,true)}
+  if(O('procs')){rule();R(g(d.dep)+' RWY',g(d.rwyD));T(g(d.sid),40,true);if(O('nadp')){const n=nadp(d);if(n){R('NADP',n.m);if(n.n)T(n.n,22,false)}}R(g(d.arr)+' RWY',g(d.rwyA));T(g(d.star),40,true)}
   if(O('fuel')){
     rule();
     const y0=y+2,h=60;x.lineWidth=3*S;x.strokeRect(M*S,y0*S,IW*S,h*S);
@@ -607,7 +610,7 @@ function wxDraw(doc,x,y,st,k){
   else{doc.setFont('helvetica','bold');doc.setFontSize(10*k);doc.text(st==='warn'?'!':'?',x,y+.2*k)}
 }
 const BLK=[['head','Header (callsign, route)'],['times','Times'],['procs','Procedures'],['fuel','Fuel'],['alts','Alternates'],['wts','Weights'],['pax','Pax line'],['notes','Notes']];
-const SUB={times:['flt','Flight time'],fuel:['blockact','Block actual line'],alts:['wx','Weather check marks']};
+const SUB={procs:['nadp','NADP at departure'],times:['flt','Flight time'],fuel:['blockact','Block actual line'],alts:['wx','Weather check marks']};
 const BW={head:44,times:36,procs:40,fuel:38,alts:48,wts:36,pax:36,notes:42};
 const ORD0=BLK.map(b=>b[0]);
 function layOrder(ly){ly=ly||LY;const o=Array.isArray(ly.order)?ly.order.filter(k=>ORD0.includes(k)):[];if(!o.includes('head'))o.unshift('head');ORD0.forEach(k=>{if(!o.includes(k))o.push(k)});return o}
@@ -643,6 +646,7 @@ const BLOCKS={
     if(!layF('procs'))return;const k=c.k;
     c.sec('PROCEDURES');
     c.row(pgv(d.dep)+' RWY',pgv(d.rwyD));c.y+=4.6*k;c.fitT(pgv(d.sid),c.L,c.y,13.5,true);
+    if(layF('nadp')){const n=nadp(d);if(n){c.row('NADP',n.m);if(n.n){c.gray(60);c.doc.setFont('helvetica','normal');c.doc.setFontSize(6.8*k);c.doc.splitTextToSize(n.n,c.R-c.L).forEach(l=>{c.y+=3.1*k;c.fitT(l,c.L,c.y,6.8,false)});c.gray(0)}}}
     c.row(pgv(d.arr)+' RWY',pgv(d.rwyA));c.y+=4.6*k;c.fitT(pgv(d.star),c.L,c.y,13.5,true);
   },
   fuel(c,d){
@@ -998,7 +1002,7 @@ box.innerHTML=`
 <div class="info" id="lyInfo"></div>
 <div id="labpv"></div>`;
 const $$=id=>box.querySelector('#'+id);
-const ALLK=['times','flt','procs','fuel','blockact','alts','wx','wts','pax','notes'];
+const ALLK=['times','flt','procs','nadp','fuel','blockact','alts','wx','wts','pax','notes'];
 function ui(){
   $$('lyOr').value=LY.orient;$$('lyC').value=LY.cols;$$('lyR').value=LY.rows;
   $$('lyS').value=LY.scale==='auto'?'auto':'m';$$('lyP').value=LY.scale==='auto'?'':Math.round(LY.scale*100);$$('lyP').disabled=LY.scale==='auto';
@@ -1067,6 +1071,10 @@ window.labPrev=()=>{clearTimeout(tm);tm=setTimeout(prev,150)};
 
 
 <dialog id="wnDlg"><h2>What's new</h2>
+<h3>1.0.7 <small>· 2026-12-03</small></h3><ul>
+<li>New <b>NADP</b> line under the departure runway and SID, for the 321 airports of the Ryanair AFB list (data extracted 03 Dec 2026). Where the procedure depends on runway, time or SID, or is hybrid (e.g. DUB: NADP 2 with bug up at 1500 AGL), it shows the number with * and a one-line note.</li>
+<li>Always check the current AFB: the list is a memory aid and is refreshed periodically. You can hide it in Options or in the Layout fields.</li>
+</ul>
 <h3>1.0.6 <small>· 2026-10-28</small></h3><ul>
 <li>New <b>Layout</b> section with 8 ready-made A4 layouts: classic, landscape large, 3-up, 2-up, compact, essentials and two horizontal-strip layouts.</li>
 <li>Build your own layout: orientation, flights across, rows per page, print size, margins, cut lines, a new row for each day, balanced rows. Save it with a name and reload it later.</li>
