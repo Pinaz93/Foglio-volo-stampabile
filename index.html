@@ -98,7 +98,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.7</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.7</button></header>
+<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.8</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.8</button></header>
 <main class="panel">
  <details class="opts card"><summary>Options</summary><div id="optbox"></div></details>
  <details class="opts card" id="lab"><summary>Layout</summary><div id="labbox"></div></details>
@@ -112,7 +112,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button id="clearBtn" type="button" class="clr" hidden>Clear saved flights</button>
  <div id="msg" class="card">Load one or more LIDO PDFs: single OFPs or one PDF with all your flights. The preview below shows what will be printed; choose the layout in "Layout".</div>
 </main>
-<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.7 · 2026-12-03</p>
+<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.8 · 2026-12-05</p>
 <div id="th" style="max-width:210mm;margin:0 auto;padding:0 16px"></div>
 <div id="out"></div>
 
@@ -418,7 +418,7 @@ function col(d,n){
   const S={
    times:`<div class="sec"><h3>Times</h3>${row('Off',tz(d.off),'','times')}${row('T/O',tz(d.air),'','times')}${row('Ldg',tz(d.ldg),'','times')}${row('On',tz(d.on),'','times')}${row('Flight time',d.fltT?hm(d.fltT):null,'','flt')}</div>`,
    procs:`<div class="sec" data-k="procs"><h3>Procedures</h3>
-   <div class="row"><span>${v(d.dep)} RWY</span><b>${v(d.rwyD)}</b></div><div class="proc">${v(d.sid)}</div>${(()=>{const n=nadp(d);return n?`<div class="row" data-k="nadp"><span>NADP</span><b>${n.m}</b></div>${n.n?`<div class="sm" data-k="nadp">${esc(n.n)}</div>`:''}`:''})()}
+   <div class="row"><span>${v(d.dep)} RWY</span><b>${v(d.rwyD)}</b></div><div class="proc">${v(d.sid)}</div>${(()=>{const n=nadp(d);return n?`<div class="row" data-k="nadp" style="justify-content:flex-start;gap:8px"><span>NADP</span><b style="font-size:1.15em">${n.m}</b></div>${n.n?`<div class="sm" data-k="nadp">${esc(n.n)}</div>`:''}`:''})()}
    <div class="row"><span>${v(d.arr)} RWY</span><b>${v(d.rwyA)}</b></div><div class="proc">${v(d.star)}</div></div>`,
    fuel:`<div class="sec" data-k="fuel"><h3>Fuel (kg)</h3>
    <div class="blk"><small>${bkl(d)}</small><span>${v(bk(d))}</span></div>
@@ -517,7 +517,7 @@ function strip(d,n){
   T(g(d.depI)+' → '+g(d.arrI)+'  FL'+g(d.fl),17,false,'c');
   if(O('flt'))R('Flight time',d.fltT?hm(d.fltT):'-');
   if(O('times')){rule();[['Off',d.off],['T/O',d.air],['Ldg',d.ldg],['On',d.on]].forEach(([k,o])=>R(k,tz(o)||'-'))}
-  if(O('procs')){rule();R(g(d.dep)+' RWY',g(d.rwyD));T(g(d.sid),40,true);if(O('nadp')){const n=nadp(d);if(n){R('NADP',n.m);if(n.n)T(n.n,22,false)}}R(g(d.arr)+' RWY',g(d.rwyA));T(g(d.star),40,true)}
+  if(O('procs')){rule();R(g(d.dep)+' RWY',g(d.rwyD));T(g(d.sid),40,true);if(O('nadp')){const n=nadp(d);if(n){x.font=font(19,false);x.fillText('NADP',M*S,(y+2)*S);x.font=font(26,true);x.fillText(n.m,(M+tw('NADP',19,false)+8)*S,y*S);y+=26*1.15;if(n.n)T(n.n,22,false)}}R(g(d.arr)+' RWY',g(d.rwyA));T(g(d.star),40,true)}
   if(O('fuel')){
     rule();
     const y0=y+2,h=60;x.lineWidth=3*S;x.strokeRect(M*S,y0*S,IW*S,h*S);
@@ -646,7 +646,7 @@ const BLOCKS={
     if(!layF('procs'))return;const k=c.k;
     c.sec('PROCEDURES');
     c.row(pgv(d.dep)+' RWY',pgv(d.rwyD));c.y+=4.6*k;c.fitT(pgv(d.sid),c.L,c.y,13.5,true);
-    if(layF('nadp')){const n=nadp(d);if(n){c.row('NADP',n.m);if(n.n){c.gray(60);c.doc.setFont('helvetica','normal');c.doc.setFontSize(6.8*k);c.doc.splitTextToSize(n.n,c.R-c.L).forEach(l=>{c.y+=3.1*k;c.fitT(l,c.L,c.y,6.8,false)});c.gray(0)}}}
+    if(layF('nadp')){const n=nadp(d);if(n){c.y+=3.2*k;c.gray(80);c.t('NADP',c.L,c.y,7.8,false);c.gray(0);c.t(n.m,c.L+11*k,c.y,10,true);if(n.n){c.gray(60);c.doc.setFont('helvetica','normal');c.doc.setFontSize(6.8*k);c.doc.splitTextToSize(n.n,c.R-c.L).forEach(l=>{c.y+=3.1*k;c.fitT(l,c.L,c.y,6.8,false)});c.gray(0)}}}
     c.row(pgv(d.arr)+' RWY',pgv(d.rwyA));c.y+=4.6*k;c.fitT(pgv(d.star),c.L,c.y,13.5,true);
   },
   fuel(c,d){
@@ -1071,6 +1071,10 @@ window.labPrev=()=>{clearTimeout(tm);tm=setTimeout(prev,150)};
 
 
 <dialog id="wnDlg"><h2>What's new</h2>
+<h3>1.0.8 <small>· 2026-12-05</small></h3><ul>
+<li>The NADP number now sits right next to the NADP label, easier to read (screen, A4 and thermal strip).</li>
+<li>New app icon: blue and yellow, with a plane and a flight plan sheet.</li>
+</ul>
 <h3>1.0.7 <small>· 2026-12-03</small></h3><ul>
 <li>New <b>NADP</b> line under the departure runway and SID, for the 321 airports of the Ryanair AFB list (data extracted 03 Dec 2026). Where the procedure depends on runway, time or SID, or is hybrid (e.g. DUB: NADP 2 with bug up at 1500 AGL), it shows the number with * and a one-line note.</li>
 <li>Always check the current AFB: the list is a memory aid and is refreshed periodically. You can hide it in Options or in the Layout fields.</li>
