@@ -98,7 +98,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.8</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.8</button></header>
+<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.9</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.9</button></header>
 <main class="panel">
  <details class="opts card"><summary>Options</summary><div id="optbox"></div></details>
  <details class="opts card" id="lab"><summary>Layout</summary><div id="labbox"></div></details>
@@ -112,7 +112,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button id="clearBtn" type="button" class="clr" hidden>Clear saved flights</button>
  <div id="msg" class="card">Load one or more LIDO PDFs: single OFPs or one PDF with all your flights. The preview below shows what will be printed; choose the layout in "Layout".</div>
 </main>
-<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.8 · 2026-12-05</p>
+<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.9 · 2026-12-23</p>
 <div id="th" style="max-width:210mm;margin:0 auto;padding:0 16px"></div>
 <div id="out"></div>
 
@@ -144,15 +144,16 @@ async function readPdf(file){
 // pages without a header stay with the flight before them.
 function splitFlights(pages){
   const re=/^\s*((?:FR|DLA) \d+\/\d{2}[A-Za-z]{3}\d{2}\/[A-Z]{4}-[A-Z]{4})\b.*?(OFP:\d+)?\s*$/m;
-  const groups=[];let cur=null;
+  // Pages of one flight can be interleaved with pages of the others (merged briefing):
+  // group by flight key, and attach pages with no header to the flight of the previous page.
+  const map=new Map();let cur=null;
   for(const t of pages){
     const m=t.match(re);const key=m?m[1]+'|'+(m[0].match(/OFP:\d+/)||[''])[0]:null;
-    if(key&&(!cur||(cur.key&&cur.key!==key))){cur={key,txt:[]};groups.push(cur)}
-    else if(!cur){cur={key:null,txt:[]};groups.push(cur)}
-    else if(key&&!cur.key)cur.key=key;
+    if(key){cur=map.get(key);if(!cur){cur={txt:[]};map.set(key,cur)}}
+    else if(!cur){cur={txt:[]};map.set('_',cur)}
     cur.txt.push(t);
   }
-  return groups.map(g=>g.txt.join(''));
+  return [...map.values()].map(g=>g.txt.join(''));
 }
 /*ENDMULTI*/
 
@@ -1071,6 +1072,9 @@ window.labPrev=()=>{clearTimeout(tm);tm=setTimeout(prev,150)};
 
 
 <dialog id="wnDlg"><h2>What's new</h2>
+<h3>1.0.9 <small>· 2026-12-23</small></h3><ul>
+<li>Merged briefing PDFs where the pages of the flights are interleaved (FR 5521, FR 5522, FR 5521, ...) are now read correctly: each flight is rebuilt from all of its pages, and the long list of "format not recognised" errors is gone.</li>
+</ul>
 <h3>1.0.8 <small>· 2026-12-05</small></h3><ul>
 <li>The NADP number now sits right next to the NADP label, easier to read (screen, A4 and thermal strip).</li>
 <li>New app icon: blue and yellow, with a plane and a flight plan sheet.</li>
