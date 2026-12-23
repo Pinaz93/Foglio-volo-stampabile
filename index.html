@@ -98,7 +98,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
-<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.9</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.9</button></header>
+<header class="top"><h1>Flight sheet</h1><p>LIDO OFP to yoke sheet and thermal strip · v1.0.10</p><button type="button" id="wnBtn" class="wn">What's new in version 1.0.10</button></header>
 <main class="panel">
  <details class="opts card"><summary>Options</summary><div id="optbox"></div></details>
  <details class="opts card" id="lab"><summary>Layout</summary><div id="labbox"></div></details>
@@ -112,7 +112,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
  <button id="clearBtn" type="button" class="clr" hidden>Clear saved flights</button>
  <div id="msg" class="card">Load one or more LIDO PDFs: single OFPs or one PDF with all your flights. The preview below shows what will be printed; choose the layout in "Layout".</div>
 </main>
-<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.9 · 2026-12-23</p>
+<p class="sm" style="max-width:210mm;margin:8px auto;padding:0 16px;opacity:.6">Version 1.0.10 · 2026-12-23</p>
 <div id="th" style="max-width:210mm;margin:0 auto;padding:0 16px"></div>
 <div id="out"></div>
 
@@ -375,6 +375,13 @@ function parse(raw){
       const isP=s=>/^[A-Z]{3,5}\d[A-Z]$/.test(s);
       d.sid=isP(tk[0])?tk[0]:'DCT (nessuna SID)';
       d.star=isP(tk[tk.length-1])?tk[tk.length-1]:'DCT (nessuna STAR)';
+      // the route line often omits the procedures: look for them in the navigation log
+      if(!isP(tk[0])||!isP(tk[tk.length-1])){
+        const a0=T.search(/\bAWY\b/);let b0=T.indexOf('WIND INFORMATION');if(b0<a0)b0=T.length;
+        if(a0>=0){const N=T.slice(a0,b0),toc=N.search(/T O C/),tod=N.search(/T O D/);
+          const pr=x=>x.split(/\s+/).filter(isP);
+          if(!isP(tk[0])&&toc>0){const q=pr(N.slice(0,toc));if(q.length)d.sid=q[0]}
+          if(!isP(tk[tk.length-1])&&tod>=0){const q=pr(N.slice(tod));if(q.length)d.star=q[q.length-1]}}}
     }
   }
   const tm=k=>{const r=T.match(new RegExp(k+'\\s+(\\d{4})Z/(\\d{4})L'));return r?{z:r[1],l:r[2]}:{}};
@@ -1072,6 +1079,9 @@ window.labPrev=()=>{clearTimeout(tm);tm=setTimeout(prev,150)};
 
 
 <dialog id="wnDlg"><h2>What's new</h2>
+<h3>1.0.10 <small>· 2026-12-23</small></h3><ul>
+<li>When the route line does not show the SID or the STAR, the app now looks for them in the navigation log (the list of waypoints) and uses them if they are there. The "no SID / no STAR" text appears only if they are really missing.</li>
+</ul>
 <h3>1.0.9 <small>· 2026-12-23</small></h3><ul>
 <li>Merged briefing PDFs where the pages of the flights are interleaved (FR 5521, FR 5522, FR 5521, ...) are now read correctly: each flight is rebuilt from all of its pages, and the long list of "format not recognised" errors is gone.</li>
 </ul>
